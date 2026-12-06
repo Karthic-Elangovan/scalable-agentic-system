@@ -1,0 +1,89 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "execution_plan",
+  "type": "object",
+  "properties": {
+    "request_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "revision": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "registry_revision": {
+      "type": "string",
+      "minLength": 1
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "properties": {
+          "step_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "goal": {
+            "type": "string",
+            "minLength": 1
+          },
+          "depends_on": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "uniqueItems": true
+          },
+          "bindings": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "parameter": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "source_step": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "output_pointer": {
+                  "type": "string",
+                  "pattern": "^/"
+                }
+              },
+              "required": [
+                "parameter",
+                "source_step",
+                "output_pointer"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "success_condition": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "required": [
+          "step_id",
+          "goal",
+          "depends_on",
+          "bindings",
+          "success_condition"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "request_id",
+    "revision",
+    "registry_revision",
+    "steps"
+  ],
+  "additionalProperties": false
+}

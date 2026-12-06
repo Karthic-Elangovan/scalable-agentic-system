@@ -1,0 +1,192 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "workflow_state",
+  "type": "object",
+  "properties": {
+    "request_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "tenant_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "principal_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "plan_revision": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "registry_revision": {
+      "type": "string",
+      "minLength": 1
+    },
+    "checkpoint_version": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "status": {
+      "enum": [
+        "running",
+        "waiting_input",
+        "waiting_approval",
+        "reconciling",
+        "completed",
+        "partial",
+        "failed",
+        "blocked",
+        "unknown"
+      ]
+    },
+    "remaining_budget": {
+      "type": "object",
+      "properties": {
+        "model_calls": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "execution_attempts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "replans": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "active_ms": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "model_calls",
+        "execution_attempts",
+        "replans",
+        "active_ms"
+      ],
+      "additionalProperties": false
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "step_id": {
+            "type": "string",
+            "minLength": 1
+          },
+          "status": {
+            "enum": [
+              "pending",
+              "routing",
+              "grounding",
+              "awaiting_input",
+              "awaiting_approval",
+              "ready",
+              "executing",
+              "reconciling",
+              "verifying",
+              "succeeded",
+              "failed",
+              "blocked",
+              "unknown",
+              "skipped"
+            ]
+          },
+          "tool_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "tool_version": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "parameter_evidence_refs": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "approval_ref": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "ledger_ref": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "output_ref": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "attempts": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "step_id",
+          "status",
+          "tool_id",
+          "tool_version",
+          "parameter_evidence_refs",
+          "approval_ref",
+          "ledger_ref",
+          "output_ref",
+          "attempts"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "request_id",
+    "tenant_id",
+    "principal_id",
+    "plan_revision",
+    "registry_revision",
+    "checkpoint_version",
+    "status",
+    "remaining_budget",
+    "steps"
+  ],
+  "additionalProperties": false
+}
