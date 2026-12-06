@@ -1,0 +1,449 @@
+[
+  {
+    "tool_id": "paypal.invoice.create",
+    "version": "1.0.0",
+    "provider": "paypal",
+    "domain": "invoice",
+    "description": "Create a draft invoice; does not send it.",
+    "aliases": [
+      "draft invoice",
+      "bill customer"
+    ],
+    "status": "draft",
+    "kind": "api",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "recipient_email": {
+          "type": "string",
+          "format": "email"
+        },
+        "amount": {
+          "type": "string",
+          "pattern": "^[0-9]+\\.[0-9]{2}$"
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "item_description": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "recipient_email",
+        "amount",
+        "currency",
+        "item_description"
+      ],
+      "additionalProperties": false
+    },
+    "output_schema": {
+      "type": "object",
+      "properties": {
+        "invoice_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "invoice_id"
+      ],
+      "additionalProperties": false
+    },
+    "parameter_sources": {
+      "recipient_email": [
+        "user",
+        "lookup"
+      ],
+      "amount": [
+        "user"
+      ],
+      "currency": [
+        "user",
+        "configuration"
+      ],
+      "item_description": [
+        "user",
+        "context"
+      ]
+    },
+    "permissions": [
+      "invoice.write"
+    ],
+    "risk": "write",
+    "approval": "required",
+    "dependencies": [],
+    "execution": {
+      "adapter": "paypal.invoice",
+      "method": "POST",
+      "path": "/v2/invoicing/invoices"
+    },
+    "idempotency": "reconcile_only",
+    "retry": {
+      "max_attempts": 1,
+      "mode": "reconcile_before_retry"
+    },
+    "reference": "https://developer.paypal.com/docs/api/invoicing/v2/"
+  },
+  {
+    "tool_id": "paypal.invoice.send",
+    "version": "1.0.0",
+    "provider": "paypal",
+    "domain": "invoice",
+    "description": "Send an existing draft invoice to its recipient.",
+    "aliases": [
+      "email invoice",
+      "issue invoice"
+    ],
+    "status": "draft",
+    "kind": "api",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "invoice_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "invoice_id"
+      ],
+      "additionalProperties": false
+    },
+    "output_schema": {
+      "type": "object",
+      "properties": {
+        "accepted": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "accepted"
+      ],
+      "additionalProperties": false
+    },
+    "parameter_sources": {
+      "invoice_id": [
+        "prior_output",
+        "lookup"
+      ]
+    },
+    "permissions": [
+      "invoice.write"
+    ],
+    "risk": "write",
+    "approval": "required",
+    "dependencies": [
+      "paypal.invoice.create"
+    ],
+    "execution": {
+      "adapter": "paypal.invoice",
+      "method": "POST",
+      "path": "/v2/invoicing/invoices/{invoice_id}/send"
+    },
+    "idempotency": "reconcile_only",
+    "retry": {
+      "max_attempts": 1,
+      "mode": "reconcile_before_retry"
+    },
+    "reference": "https://developer.paypal.com/docs/api/invoicing/v2/"
+  },
+  {
+    "tool_id": "paypal.invoice.get",
+    "version": "1.0.0",
+    "provider": "paypal",
+    "domain": "invoice",
+    "description": "Retrieve invoice details and status.",
+    "aliases": [
+      "invoice status"
+    ],
+    "status": "draft",
+    "kind": "api",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "invoice_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "invoice_id"
+      ],
+      "additionalProperties": false
+    },
+    "output_schema": {
+      "type": "object",
+      "properties": {
+        "invoice_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "invoice_id",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "parameter_sources": {
+      "invoice_id": [
+        "prior_output",
+        "lookup",
+        "user"
+      ]
+    },
+    "permissions": [
+      "invoice.read"
+    ],
+    "risk": "read",
+    "approval": "policy",
+    "dependencies": [],
+    "execution": {
+      "adapter": "paypal.invoice",
+      "method": "GET",
+      "path": "/v2/invoicing/invoices/{invoice_id}"
+    },
+    "idempotency": "read_only",
+    "retry": {
+      "max_attempts": 3,
+      "mode": "transient_read"
+    },
+    "reference": "https://developer.paypal.com/docs/api/invoicing/v2/"
+  },
+  {
+    "tool_id": "paypal.reporting.transactions",
+    "version": "1.0.0",
+    "provider": "paypal",
+    "domain": "reporting",
+    "description": "Retrieve a page of transaction records for a date range; does not calculate sales.",
+    "aliases": [
+      "sales volume",
+      "transaction history"
+    ],
+    "status": "draft",
+    "kind": "api",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "start_date": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "end_date": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "page": {
+          "type": "integer",
+          "minimum": 1
+        }
+      },
+      "required": [
+        "start_date",
+        "end_date",
+        "page"
+      ],
+      "additionalProperties": false
+    },
+    "output_schema": {
+      "type": "object",
+      "properties": {
+        "records": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "total_pages": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "records",
+        "total_pages"
+      ],
+      "additionalProperties": false
+    },
+    "parameter_sources": {
+      "start_date": [
+        "derived"
+      ],
+      "end_date": [
+        "derived"
+      ],
+      "page": [
+        "derived"
+      ]
+    },
+    "permissions": [
+      "reporting.read"
+    ],
+    "risk": "read",
+    "approval": "policy",
+    "dependencies": [],
+    "execution": {
+      "adapter": "paypal.reporting",
+      "method": "GET",
+      "path": "/v1/reporting/transactions"
+    },
+    "idempotency": "read_only",
+    "retry": {
+      "max_attempts": 3,
+      "mode": "transient_read"
+    },
+    "reference": "https://developer.paypal.com/docs/api/transaction-search/v1/"
+  },
+  {
+    "tool_id": "paypal.dispute.list",
+    "version": "1.0.0",
+    "provider": "paypal",
+    "domain": "disputes",
+    "description": "List disputes; customer matching requires authorized identity resolution.",
+    "aliases": [
+      "open disputes",
+      "claims"
+    ],
+    "status": "draft",
+    "kind": "api",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "page_size": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 50
+        },
+        "next_page_token": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "page_size"
+      ],
+      "additionalProperties": false
+    },
+    "output_schema": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object"
+          }
+        },
+        "next_page_token": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "items",
+        "next_page_token"
+      ],
+      "additionalProperties": false
+    },
+    "parameter_sources": {
+      "page_size": [
+        "configuration"
+      ],
+      "next_page_token": [
+        "prior_output"
+      ]
+    },
+    "permissions": [
+      "dispute.read"
+    ],
+    "risk": "read",
+    "approval": "policy",
+    "dependencies": [],
+    "execution": {
+      "adapter": "paypal.disputes",
+      "method": "GET",
+      "path": "/v1/customer/disputes"
+    },
+    "idempotency": "read_only",
+    "retry": {
+      "max_attempts": 3,
+      "mode": "transient_read"
+    },
+    "reference": "https://developer.paypal.com/docs/api/customer-disputes/v1/"
+  },
+  {
+    "tool_id": "paypal.dispute.get",
+    "version": "1.0.0",
+    "provider": "paypal",
+    "domain": "disputes",
+    "description": "Retrieve details of a known dispute.",
+    "aliases": [
+      "dispute details"
+    ],
+    "status": "draft",
+    "kind": "api",
+    "input_schema": {
+      "type": "object",
+      "properties": {
+        "dispute_id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "dispute_id"
+      ],
+      "additionalProperties": false
+    },
+    "output_schema": {
+      "type": "object",
+      "properties": {
+        "dispute_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "status": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "dispute_id",
+        "status"
+      ],
+      "additionalProperties": false
+    },
+    "parameter_sources": {
+      "dispute_id": [
+        "prior_output",
+        "lookup",
+        "user"
+      ]
+    },
+    "permissions": [
+      "dispute.read"
+    ],
+    "risk": "read",
+    "approval": "policy",
+    "dependencies": [],
+    "execution": {
+      "adapter": "paypal.disputes",
+      "method": "GET",
+      "path": "/v1/customer/disputes/{dispute_id}"
+    },
+    "idempotency": "read_only",
+    "retry": {
+      "max_attempts": 3,
+      "mode": "transient_read"
+    },
+    "reference": "https://developer.paypal.com/docs/api/customer-disputes/v1/"
+  }
+]
