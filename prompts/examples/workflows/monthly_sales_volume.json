@@ -1,0 +1,23 @@
+{
+  "request_id": "example-monthly_sales_volume",
+  "revision": 0,
+  "registry_revision": "illustrative-draft",
+  "steps": [
+    {
+      "step_id": "retrieve",
+      "goal": "Retrieve all transaction pages for previous calendar month using configured timezone and merchant scope",
+      "depends_on": [],
+      "bindings": [],
+      "success_condition": "Complete authorized page set with coverage evidence"
+    },
+    {
+      "step_id": "aggregate",
+      "goal": "Deterministically filter eligible sales and aggregate by currency using decimal arithmetic",
+      "depends_on": [
+        "retrieve"
+      ],
+      "bindings": [],
+      "success_condition": "Metric definition and complete totals recorded"
+    }
+  ]
+}

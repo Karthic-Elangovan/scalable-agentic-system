@@ -1,0 +1,45 @@
+{
+  "request_id": "example-send_invoice",
+  "revision": 0,
+  "registry_revision": "illustrative-draft",
+  "steps": [
+    {
+      "step_id": "create",
+      "goal": "Create draft invoice using verified recipient, amount, currency and item description after approval",
+      "depends_on": [],
+      "bindings": [],
+      "success_condition": "Verified invoice ID persisted"
+    },
+    {
+      "step_id": "send",
+      "goal": "Send existing invoice after action-bound approval",
+      "depends_on": [
+        "create"
+      ],
+      "bindings": [
+        {
+          "parameter": "invoice_id",
+          "source_step": "create",
+          "output_pointer": "/invoice_id"
+        }
+      ],
+      "success_condition": "Provider acceptance recorded"
+    },
+    {
+      "step_id": "verify",
+      "goal": "Retrieve invoice and verify sent business status",
+      "depends_on": [
+        "create",
+        "send"
+      ],
+      "bindings": [
+        {
+          "parameter": "invoice_id",
+          "source_step": "create",
+          "output_pointer": "/invoice_id"
+        }
+      ],
+      "success_condition": "Matching invoice ID and provider-confirmed issued status"
+    }
+  ]
+}

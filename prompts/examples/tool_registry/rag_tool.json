@@ -1,0 +1,74 @@
+{
+  "tool_id": "internal.rag.query",
+  "version": "1.0.0",
+  "provider": "internal",
+  "domain": "knowledge",
+  "description": "Retrieve authorized knowledge evidence and a grounded answer.",
+  "aliases": [
+    "product docs",
+    "guides"
+  ],
+  "status": "draft",
+  "kind": "rag",
+  "input_schema": {
+    "type": "object",
+    "properties": {
+      "query": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "required": [
+      "query"
+    ],
+    "additionalProperties": false
+  },
+  "output_schema": {
+    "type": "object",
+    "properties": {
+      "answer": {
+        "type": "string",
+        "minLength": 1
+      },
+      "citations": {
+        "type": "array",
+        "items": {
+          "type": "string",
+          "minLength": 1
+        },
+        "uniqueItems": true
+      },
+      "insufficient_evidence": {
+        "type": "boolean"
+      }
+    },
+    "required": [
+      "answer",
+      "citations",
+      "insufficient_evidence"
+    ],
+    "additionalProperties": false
+  },
+  "parameter_sources": {
+    "query": [
+      "user",
+      "context",
+      "derived"
+    ]
+  },
+  "permissions": [
+    "knowledge.read"
+  ],
+  "risk": "read",
+  "approval": "policy",
+  "dependencies": [],
+  "execution": {
+    "adapter": "internal.knowledge"
+  },
+  "idempotency": "read_only",
+  "retry": {
+    "max_attempts": 3,
+    "mode": "transient_read"
+  },
+  "reference": "https://arxiv.org/abs/2005.11401"
+}
