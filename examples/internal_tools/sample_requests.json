@@ -1,0 +1,63 @@
+[
+  {
+    "tool_id": "internal.rag.query",
+    "synthetic": true,
+    "input": {
+      "query": "How do I send an invoice?"
+    },
+    "output": {
+      "answer": "The illustrative guide describes creating a draft and then sending it.",
+      "citations": [
+        "demo:invoice-guide:v1#send"
+      ],
+      "insufficient_evidence": false
+    }
+  },
+  {
+    "tool_id": "internal.rag.query",
+    "synthetic": true,
+    "input": {
+      "query": "What is my current invoice status?"
+    },
+    "output": {
+      "answer": "Insufficient authorized evidence for live account status.",
+      "citations": [],
+      "insufficient_evidence": true
+    }
+  },
+  {
+    "tool_id": "internal.system.search",
+    "synthetic": true,
+    "input": {
+      "query": "What invoice tools are available?",
+      "scope": "capabilities"
+    },
+    "output": {
+      "results": [
+        {
+          "tool_id": "paypal.invoice.create",
+          "version": "1.0.0",
+          "status": "draft",
+          "description": "Create draft invoice"
+        }
+      ]
+    }
+  },
+  {
+    "tool_id": "internal.system.search",
+    "synthetic": true,
+    "input": {
+      "query": "What happened to my last request?",
+      "scope": "requests"
+    },
+    "output": {
+      "results": [
+        {
+          "request_id": "demo-request-01",
+          "status": "unknown",
+          "summary": "Send outcome requires reconciliation"
+        }
+      ]
+    }
+  }
+]
